@@ -46,7 +46,7 @@ OUTPUT_FILENAME="infraLinks_digiroad_r_${DIGIROAD_IRROTUS_NRO}_mml_${MML_TRAM_IM
 # Reading connection parameters
 echo "Please fill in the connection parameters for the database to import the data to:"
 ask PGHOSTNAME "Hostname (default: localhost): " localhost
-ask PGDATABASE "Database name (default: jore4e2e): " jore4e2e
+ask PGDATABASE "Database name (default: jore4main): " jore4main
 ask PGPORT "Port (default: 6432): " 6432
 ask PGUSERNAME "Username (default: dbadmin): " dbadmin
 ask PGPASSWORD "Password (default: adminpassword): " adminpassword

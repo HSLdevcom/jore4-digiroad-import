@@ -257,7 +257,7 @@ the importer user must have read-write permissions to the database.
 
 The script will interactively ask for the connection parameters of the target
 database. They default to the parameters defined in the `jore4-tools` repository
-for the `jore4e2e` database. You may set up the `jore4e2e` database locally with
+for the `jore4main` database. You may set up the `jore4main` database locally with
 the `./start_dependencies.sh` script.
 
 ```sh
