@@ -9,10 +9,17 @@ BEGIN
     JOIN pg_namespace namespace ON namespace.oid = class.relnamespace
     WHERE class.relkind IN ('r', 'p')
       AND namespace.nspname NOT IN ('public', 'pg_catalog', 'information_schema', 'hdb_catalog',
+                                    'topology',
                                     'reusable_components', 'service_calendar', 'hsl_route')
       AND namespace.nspname !~ '^pg_toast'
-      AND class.relname NOT IN ('flyway_schema_history', 'direction', 'external_source', 'some_other_table',
-                                'external_source', 'type_of_line', 'point_type')
+      AND class.relname NOT IN ('flyway_schema_history', 'schema_version',
+                                'vehicle_mode', 'vehicle_submode',
+                                'external_source', 'direction', 'route_direction', 'type_of_line',
+                                'day_type', 'journey_type', 'day_type', 'day_type_active_on_day_of_week',
+                                'point_type',
+                                'journey_type',
+                                'transport_target', 'legacy_hsl_municipality_code',
+                                'vehicle_type')
       AND NOT EXISTS (
           SELECT 1
           FROM pg_depend dependency

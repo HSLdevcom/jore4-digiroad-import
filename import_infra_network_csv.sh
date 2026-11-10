@@ -38,20 +38,20 @@ fi
 # Reading connection parameters
 echo "Please fill in the connection parameters for the database to import the data to:"
 ask PGHOSTNAME "Hostname (default: localhost): " localhost
-ask PGDATABASE "Database name (default: jore4e2e): " jore4e2e
+ask PGDATABASE "Database name (default: jore4main): " jore4main
 ask PGPORT "Port (default: 6432): " 6432
 ask PGUSERNAME "Username (default: dbadmin): " dbadmin
 ask PGPASSWORD "Password (default: adminpassword): " adminpassword
 
-ask TRUNCATE_ALL_DATABASES "Truncate data in eligible tables in jore4e2e, stopdb, and timetablesdb on $PGHOSTNAME:$PGPORT? [y/N]: " n y
+ask TRUNCATE_ALL_DATABASES "Truncate data in eligible tables in jore4main on $PGHOSTNAME:$PGPORT? [y/N]: " n y
 if [[ "$TRUNCATE_ALL_DATABASES" =~ ^[Yy]$ ]]; then
   docker_stop_service hasura
   docker_stop_service tiamat
 #  docker rm -f tiamat
   docker_stop_service mapmatching
 
-  echo "Truncating eligible tables in jore4e2e, stopdb, and timetablesdb on $PGHOSTNAME:$PGPORT..."
-  for DATABASE in jore4e2e stopdb timetablesdb; do
+  echo "Truncating eligible tables in jore4main on $PGHOSTNAME:$PGPORT..."
+  for DATABASE in jore4main; do
     PGPASSWORD="$PGPASSWORD" psql -h "$PGHOSTNAME" -p "$PGPORT" -U "$PGUSERNAME" -d "$DATABASE" \
       -v ON_ERROR_STOP=1 -f "$CWD"/sql/truncate-tables.sql
   done
@@ -85,7 +85,7 @@ if [[ "$TRUNCATE_ALL_DATABASES" =~ ^[Yy]$ ]]; then
   docker_stop_service tiamat
   docker_stop_service mapmatching
 
-  echo "Importing infrastructure data from CSV file to jore4e2e on $PGHOSTNAME:$PGPORT..."
+  echo "Importing infrastructure data from CSV file to jore4main on $PGHOSTNAME:$PGPORT..."
   # Import dump from csv file.
   INPUT_FILENAME="infra_network_digiroad_r_${DIGIROAD_IRROTUS_NRO}_mml_${MML_TRAM_IMPORT_DATE}.csv"
   PGPASSWORD="$PGPASSWORD" psql -h "$PGHOSTNAME" -p "$PGPORT" -U "$PGUSERNAME" -d "$PGDATABASE" \

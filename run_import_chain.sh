@@ -38,10 +38,10 @@ echo
 echo
 echo "**************************************************************"
 echo
-echo "              import_tram_links.sh"
+echo "              import_rail_links.sh"
 echo
 echo "**************************************************************"
-./import_tram_links.sh "$MML_DATE"
+./import_rail_links.sh "$MML_DATE"
 
 echo
 echo
