@@ -5,21 +5,20 @@ on:
     branches:
       - main
     paths-ignore:
-      - '**.md'
-      - 'sql/routing/map-matching-*/**'
+      - "**.md"
+      - "sql/routing/map-matching-*/**"
   pull_request:
     paths-ignore:
-      - '**.md'
-      - 'sql/routing/map-matching-*/**'
+      - "**.md"
+      - "sql/routing/map-matching-*/**"
 
 permissions:
   contents: read
 
 jobs:
   test-import-digiroad-export-routing-schema:
-    name:
-      Verifies that Digiroad shapefiles are successfully downloaded and routing schema exported
-    runs-on: ubuntu-26.04
+    name: Verifies that Digiroad shapefiles are successfully downloaded and routing schema exported
+    runs-on: ubuntu-latest-4-cores
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -27,16 +26,15 @@ jobs:
       - name: Build Docker image
         run: ${{ github.workspace }}/build_docker_image.sh
 
-      - name: Fetch tram infrastructure link dump
+      - name: Fetch rail infrastructure link dump
         shell: bash
         run: |
-          curl https://stjore4dev001.blob.core.windows.net/jore4-ui/tram_infraLinks_2026-08-04.sql -o sql/tram_infraLinks_2026-08-04.sql
+          curl https://stjore4dev001.blob.core.windows.net/jore4-ui/rail_infraLinks_2026-12-08.sql -o sql/rail_infraLinks_2026-12-08.sql
 
       - name: Import Digiroad shapefiles
         run: |
           ${{ github.workspace }}/import_digiroad_shapefiles.sh
-          ${{ github.workspace }}/import_tram_links.sh 2026-08-04
-          ${{ github.workspace }}/export_mbtiles_tram_links.sh 2026-08-04
+          ${{ github.workspace }}/import_rail_links.sh 2026-12-08
           ${{ github.workspace }}/apply_fixup_layer_and_process_links.sh
           ${{ github.workspace }}/export_routing_schema.sh 2026-08-04
 

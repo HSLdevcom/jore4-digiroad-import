@@ -29,10 +29,9 @@ from datetime import datetime
 
 # Config
 creation_date = datetime.now().strftime("%Y-%m-%d")
-output_path = f'/tmp/tram_infraLinks_{creation_date}.sql'
+output_path = f'/tmp/rail_infraLinks_{creation_date}.sql'
 table_name = 'infrastructure_network.infrastructure_link'
 direction = 'bidirectional'
-external_link_source = 'hsl_tram'
 # 14111, 14112 - Rautatie
 # 14121 - Kapearaiteinen rautatie
 # 14131 - Metro
@@ -40,7 +39,11 @@ external_link_source = 'hsl_tram'
 # 14142 - Raitiotie, yhdistetty raide- ja ajoneuvoliikenteen väylä
 # 14151 - Pikaraitiotie, erillinen raitioliikenteen väylä
 # 14152 - Pikaraitiotie, yhdistetty raide- ja ajoneuvoliikenteen väylä
-tram_kohdeluokkat = (14141, 14142, 14151, 14152)
+rail_types = {
+    'hsl_metro': {'kohdeluokkat': (14131,), 'vehicle_submode': 'generic_metro'},
+    'hsl_tram': {'kohdeluokkat': (14141, 14142, 14151, 14152), 'vehicle_submode': 'generic_tram'},
+    'hsl_train': {'kohdeluokkat': (14111, 14112, 14121), 'vehicle_submode': 'generic_train'},
+}
 id_field = 'mtk_id'
 batch_size = 50
 
@@ -54,11 +57,16 @@ def sql_quote(val):
         return 'NULL'
     return "'" + str(val).replace("'", "''") + "'"
 
+def get_external_link_source(kohdeluokka):
+    for source, rail_type in rail_types.items():
+        if kohdeluokka in rail_type['kohdeluokkat']:
+            return source
+    return None
+
 proj = QgsProject.instance()
 src_crs = layer.crs()
 dst_crs = QgsCoordinateReferenceSystem('EPSG:4326')
 transform = QgsCoordinateTransform(src_crs, dst_crs, proj)
-external_link_source_sql = sql_quote(external_link_source)
 
 # Diagnostics
 written = 0            # rows added to VALUES
@@ -66,7 +74,7 @@ seen = 0               # features iterated
 failed_transform = 0
 skipped_empty = 0
 skipped_non_line = 0
-non_tram = 0
+non_rail = 0
 
 # Ellipsoidal length calculator on GRS80 (EPSG:7019)
 dist = QgsDistanceArea()
@@ -155,14 +163,16 @@ BEGIN
   END IF;
 END $$;
 
--- Add the temporary link external source type is it doesn't exist
-INSERT INTO infrastructure_network.external_source VALUES ({external_link_source_sql}) ON CONFLICT DO NOTHING;
-
 """)
 
+# Add the temporary link external source types if they don't exist
+for source in rail_types:
+    lines.append(f"INSERT INTO infrastructure_network.external_source VALUES ({sql_quote(source)}) ON CONFLICT DO NOTHING;")
+
 for f in features:
-    if f['kohdeluokka'] not in tram_kohdeluokkat:
-        non_tram += 1
+    external_link_source = get_external_link_source(f['kohdeluokka'])
+    if external_link_source is None:
+        non_rail += 1
         continue
 
     seen += 1
@@ -205,9 +215,9 @@ for f in features:
 
     infrastructure_link_id = str(uuid.uuid4())
 
-    # geography from EWKT in 4326 with Z
+    # geography from EWKT in 4326 with Z (source layer may be 2D, so force Z)
     shape_sql = (
-        f"CAST(ST_GeogFromText('SRID=4326;{wkt}') AS geography(LineStringZ,4326))"
+        f"CAST(ST_Force3D(ST_GeomFromEWKT('SRID=4326;{wkt}')) AS geography(LineStringZ,4326))"
     )
 
     value_sql = (
@@ -221,22 +231,24 @@ for f in features:
 
 flush_batch()
 
-lines.append(f"""
+for source, rail_type in rail_types.items():
+    lines.append(f"""
 -- Select all infralink ids from 'infrastructure_link' table and insert them to the 'vehicle_submode_on_infrastructure_link' table
--- along with static 'generic_tram' vehicle submode info
+-- along with static '{rail_type['vehicle_submode']}' vehicle submode info
 
 INSERT INTO infrastructure_network.vehicle_submode_on_infrastructure_link
   SELECT il.infrastructure_link_id,
-         'generic_tram' AS vehicle_submode
+         {sql_quote(rail_type['vehicle_submode'])} AS vehicle_submode
   FROM infrastructure_network.infrastructure_link il
-    WHERE il.external_link_source = {external_link_source_sql}
+    WHERE il.external_link_source = {sql_quote(source)}
 ON CONFLICT DO NOTHING;
+""")
 
-
+lines.append("""
 COMMIT;
 """)
 
 with open(output_path, 'w', encoding='utf-8') as fh:
     fh.write('\n'.join(lines))
 
-print(f"Wrote SQL to {output_path} with {written} value rows from {seen} features; skipped non_tram: {non_tram}, skipped empty: {skipped_empty}, failed_transform: {failed_transform}, non-line: {skipped_non_line}.")
+print(f"Wrote SQL to {output_path} with {written} value rows from {seen} features; skipped non_rail: {non_rail}, skipped empty: {skipped_empty}, failed_transform: {failed_transform}, non-line: {skipped_non_line}.")
