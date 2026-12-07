@@ -93,6 +93,8 @@ INSERT INTO infrastructure_network.vehicle_submode_on_infrastructure_link
             WHEN 'hsl_fixup' THEN 'generic_bus'
             WHEN 'hsl_tram' THEN 'generic_tram'
             WHEN 'temp_hsl_tram' THEN 'generic_tram'
+            WHEN 'mml_metro' THEN 'generic_metro'
+            WHEN 'mml_train' THEN 'generic_train'
         END
     FROM infrastructure_network.infrastructure_link il
     ON CONFLICT (infrastructure_link_id, vehicle_submode) DO NOTHING;

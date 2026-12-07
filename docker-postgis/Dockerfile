@@ -41,7 +41,9 @@ RUN set -ex \
 
 # Set locales.
 
-RUN cp "/usr/share/zoneinfo/${TZ}" /etc/localtime \
+RUN sed -i 's/^# fi_FI.UTF-8 UTF-8/fi_FI.UTF-8 UTF-8/' /etc/locale.gen \
+ && locale-gen \
+ && cp "/usr/share/zoneinfo/${TZ}" /etc/localtime \
  && echo "${TZ}" > /etc/timezone
 
 ADD /docker-entrypoint-initdb.d /docker-entrypoint-initdb.d

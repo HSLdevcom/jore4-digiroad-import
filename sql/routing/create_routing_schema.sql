@@ -47,7 +47,9 @@ INSERT INTO :schema.infrastructure_source (infrastructure_source_id, infrastruct
     (1, 'digiroad_r_mml', 'Infrastructure links from the MML Maastotietokanta. The data is from the Digiroad R export and has been made available by Finnish Transport Infrastructure Agency (https://vayla.fi)'),
     (2, 'digiroad_r_supplementary', 'Digiroad''s supplementary infrastructure links. The data is from the Digiroad R export and has been made available by Finnish Transport Infrastructure Agency (https://vayla.fi)'),
     (100, 'hsl_fixup', 'HSL''s infrastructure link and stop point customisations on top of Digiroad infrastructure network'),
-    (200, 'hsl_tram', 'HSL''s tram infrastructure links derived from the MML tram network');
+    (200, 'hsl_tram', 'HSL''s tram infrastructure links derived from the MML tram network'),
+    (201, 'hsl_metro', 'HSL''s metro infrastructure links derived from the MML metro network'),
+    (202, 'hsl_train', 'HSL''s train infrastructure links derived from the MML railway network');
 
 --
 -- Import infrastructure links
@@ -91,22 +93,22 @@ WHERE
        99  -- Ei tietoa (esiintyy vain rakenteilla olevilla tielinkeillä)
     )
 UNION ALL
--- Tram infrastructure links from the HSL tram network. These are imported
--- separately from Digiroad links and are therefore not affected by the
--- GeoPackage fixup layer, which applies to Digiroad (bus) links only.
+-- Rail (metro, tram and train) infrastructure links from the HSL rail network.
+-- These are imported separately from Digiroad links and are therefore not affected
+-- by the GeoPackage fixup layer, which applies to Digiroad (bus) links only.
 SELECT
-    t.id::bigint AS infrastructure_link_id,
+    r.id::bigint AS infrastructure_link_id,
     isrc.infrastructure_source_id,
-    t.link_id::text AS external_link_id,
+    r.link_id::text AS external_link_id,
     dir.traffic_flow_direction_type,
     NULL AS municipality_code,
     NULL AS external_link_type,
     3 AS external_link_state,
     NULL AS name,
-    ST_Force3D(t.geom) AS geom_3d
-FROM :source_schema.hsl_tram_linkki t
-INNER JOIN :schema.traffic_flow_direction dir ON dir.traffic_flow_direction_type = t.ajosuunta
-INNER JOIN :schema.infrastructure_source isrc ON isrc.infrastructure_source_name = 'hsl_tram';
+    ST_Force3D(r.geom) AS geom_3d
+FROM :source_schema.hsl_rail_linkki r
+INNER JOIN :schema.traffic_flow_direction dir ON dir.traffic_flow_direction_type = r.ajosuunta
+INNER JOIN :schema.infrastructure_source isrc ON isrc.infrastructure_source_name = r.hsl_infra_source;
 
 COMMENT ON TABLE :schema.infrastructure_link IS
     'The infrastructure links, e.g. road or rail elements: https://www.transmodel-cen.eu/model/index.htm?goto=2:1:1:1:453';
@@ -223,10 +225,22 @@ UNION
     INNER JOIN :source_schema.dr_linkki_fixup src_lnk ON src_lnk.id = lnk.infrastructure_link_id
     WHERE src_lnk.is_train = true
 UNION
+    -- Train links imported from the HSL rail network are traversable by trains.
+    SELECT lnk.infrastructure_link_id, 'generic_train'
+    FROM :schema.infrastructure_link lnk
+    INNER JOIN :schema.infrastructure_source isrc ON isrc.infrastructure_source_id = lnk.infrastructure_source_id
+    WHERE isrc.infrastructure_source_name = 'hsl_train'
+UNION
     SELECT lnk.infrastructure_link_id, 'generic_metro'
     FROM :schema.infrastructure_link lnk
     INNER JOIN :source_schema.dr_linkki_fixup src_lnk ON src_lnk.id = lnk.infrastructure_link_id
     WHERE src_lnk.is_metro = true
+UNION
+    -- Metro links imported from the HSL rail network are traversable by metros.
+    SELECT lnk.infrastructure_link_id, 'generic_metro'
+    FROM :schema.infrastructure_link lnk
+    INNER JOIN :schema.infrastructure_source isrc ON isrc.infrastructure_source_id = lnk.infrastructure_source_id
+    WHERE isrc.infrastructure_source_name = 'hsl_metro'
 UNION
     SELECT lnk.infrastructure_link_id, 'generic_ferry'
     FROM :schema.infrastructure_link lnk

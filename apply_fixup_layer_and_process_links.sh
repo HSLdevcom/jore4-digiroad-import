@@ -36,9 +36,9 @@ docker_exec postgres "exec $PSQL -v ON_ERROR_STOP=1 -f /tmp/sql/transform_dr_pys
 # Create SQL views combining Digiroad links and public transport stops with fixup layers from GeoPackage file.
 docker_exec postgres "exec $PSQL -v ON_ERROR_STOP=1 -f /tmp/sql/apply_fixup_layer.sql -v schema=$DB_SCHEMA_NAME_DIGIROAD"
 
-# HSL tram infrastructure links were imported in export_mbtiles_tram_links.sh.
-# Transform tram links into the Digiroad schema (reproject to EPSG:3067).
-docker_exec postgres "exec $PSQL -v ON_ERROR_STOP=1 -f /tmp/sql/transform_tram_links.sql -v schema=$DB_SCHEMA_NAME_DIGIROAD"
+# HSL rail (metro, tram and train) infrastructure links were imported in import_rail_links.sh.
+# Transform rail links into the Digiroad schema (reproject to EPSG:3067).
+docker_exec postgres "exec $PSQL -v ON_ERROR_STOP=1 -f /tmp/sql/transform_rail_links.sql -v schema=$DB_SCHEMA_NAME_DIGIROAD"
 
 # Process turn restrictions and filter properties in database.
 docker_exec postgres "exec $PSQL -v ON_ERROR_STOP=1 -f /tmp/sql/transform_dr_kaantymisrajoitus.sql -v schema=$DB_SCHEMA_NAME_DIGIROAD"

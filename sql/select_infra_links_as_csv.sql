@@ -40,6 +40,6 @@ COPY (
         ST_Length(source.shape) as estimated_length_in_metres
     FROM :schema.infrastructure_network.infrastructure_link source
     WHERE
-        source.external_link_source IN ('temp_hsl_tram', 'hsl_tram')
+        source.external_link_source IN ('temp_hsl_tram', 'hsl_tram', 'hsl_metro', 'hsl_train')
 
 ) TO STDOUT WITH (FORMAT CSV, HEADER)
