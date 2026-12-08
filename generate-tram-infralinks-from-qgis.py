@@ -13,7 +13,7 @@
 # Open the script in the QGIS Python console and run it with an active layer
 # containing selected (with one of the selection tools) line features to
 # generate the SQL file. If no features are selected, the entire layer will
-# be exported.
+# be exported. Test comment
 
 
 from qgis.core import (
