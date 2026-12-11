@@ -134,9 +134,9 @@ If you have made changes to the _JORE4 fix layer_ by altering the table metadata
 ./rewrite_fixup_geopkg.sh
 ```
 
-## Import MML tram network
+## Import MML rail network (metro, tram and train)
 
-1. Download MML's tram network from their website:
+1. Download MML's rail network from their website:
 - [Lataa paikkatietoaineistoja](https://asiointi.maanmittauslaitos.fi/karttapaikka/tiedostopalvelu?lang=fi)
   - Maastotietokanta
     - Valitse tiedostomuoto: ```GeoPackage**```
@@ -147,18 +147,22 @@ If you have made changes to the _JORE4 fix layer_ by altering the table metadata
 
 2. Open the GeoPackage file in QGIS (drag to Layers)
 3. Open Python console
-4. Open the ```generate-tram-infralinks-from-qgis.py``` file into the Python File viewer
+4. Open the ```generate-rail-infralinks-from-qgis.py``` file into the Python File viewer
 5. Select the MML GeoPackage layer
 6. Run the python script
 
-    The sql containing the infra links, insertable to the database, can be found in ```/tmp/tram_infraLinks_<date>.sql```. Leave it there or copy to ```sql/```.
+    The script exports metro, tram and train links based on the feature's `kohdeluokka`, using the external link sources `hsl_metro`, `hsl_tram` and `hsl_train`. Features without an `mtk_id` are skipped.
 
-7. run ```import_tram_links.sh``` with the MML_TRAM_IMPORT_DATE date the tram link material was obtained on:
+    The sql containing the infra links, insertable to the database, can be found in ```/tmp/rail_infraLinks_<date>.sql```. Leave it there or copy to ```sql/```.
+
+7. run ```import_rail_links.sh``` with the MML_RAIL_IMPORT_DATE date the rail link material was obtained on:
 ```sh
-  ./import_tram_links.sh <mml_date>
+  ./import_rail_links.sh <mml_date>
 ```
 
-8. upload the ```sql/tram_infralinks_<date>.sql``` to blob storage ```stjore4dev001 / jore4-ui```.
+    For a legacy tram-only export (```tram_infraLinks_<date>.sql```), use ```./import_tram_links.sh <mml_date>``` instead.
+
+8. upload the ```sql/rail_infraLinks_<date>.sql``` to blob storage ```stjore4dev001 / jore4-ui```.
 
 ## Finalizing import
 
