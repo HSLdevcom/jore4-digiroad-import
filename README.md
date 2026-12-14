@@ -151,7 +151,7 @@ If you have made changes to the _JORE4 fix layer_ by altering the table metadata
 5. Select the MML GeoPackage layer
 6. Run the python script
 
-    The script exports metro, tram and train links based on the feature's `kohdeluokka`, using the external link sources `hsl_metro`, `hsl_tram` and `hsl_train`. Features without an `mtk_id` are skipped.
+    The script exports metro, tram and train links based on the feature's `kohdeluokka`, using the external link sources `mml_metro`, `hsl_tram` and `mml_train`. Features without an `mtk_id` are skipped.
 
     The sql containing the infra links, insertable to the database, can be found in ```/tmp/rail_infraLinks_<date>.sql```. Leave it there or copy to ```sql/```.
 

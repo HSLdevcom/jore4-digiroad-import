@@ -48,8 +48,8 @@ INSERT INTO :schema.infrastructure_source (infrastructure_source_id, infrastruct
     (2, 'digiroad_r_supplementary', 'Digiroad''s supplementary infrastructure links. The data is from the Digiroad R export and has been made available by Finnish Transport Infrastructure Agency (https://vayla.fi)'),
     (100, 'hsl_fixup', 'HSL''s infrastructure link and stop point customisations on top of Digiroad infrastructure network'),
     (200, 'hsl_tram', 'HSL''s tram infrastructure links derived from the MML tram network'),
-    (201, 'hsl_metro', 'HSL''s metro infrastructure links derived from the MML metro network'),
-    (202, 'hsl_train', 'HSL''s train infrastructure links derived from the MML railway network');
+    (201, 'mml_metro', 'HSL''s metro infrastructure links derived from the MML metro network'),
+    (202, 'mml_train', 'HSL''s train infrastructure links derived from the MML railway network');
 
 --
 -- Import infrastructure links
@@ -229,7 +229,7 @@ UNION
     SELECT lnk.infrastructure_link_id, 'generic_train'
     FROM :schema.infrastructure_link lnk
     INNER JOIN :schema.infrastructure_source isrc ON isrc.infrastructure_source_id = lnk.infrastructure_source_id
-    WHERE isrc.infrastructure_source_name = 'hsl_train'
+    WHERE isrc.infrastructure_source_name = 'mml_train'
 UNION
     SELECT lnk.infrastructure_link_id, 'generic_metro'
     FROM :schema.infrastructure_link lnk
@@ -240,7 +240,7 @@ UNION
     SELECT lnk.infrastructure_link_id, 'generic_metro'
     FROM :schema.infrastructure_link lnk
     INNER JOIN :schema.infrastructure_source isrc ON isrc.infrastructure_source_id = lnk.infrastructure_source_id
-    WHERE isrc.infrastructure_source_name = 'hsl_metro'
+    WHERE isrc.infrastructure_source_name = 'mml_metro'
 UNION
     SELECT lnk.infrastructure_link_id, 'generic_ferry'
     FROM :schema.infrastructure_link lnk
