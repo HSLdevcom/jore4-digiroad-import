@@ -30,7 +30,7 @@ SELECT
     END AS ajosuunta,
     ST_Transform(src.shape::geometry, 3067) AS geom
 FROM infrastructure_network.infrastructure_link src
-WHERE src.external_link_source IN ('temp_hsl_tram', 'hsl_tram', 'hsl_metro', 'hsl_train');
+WHERE src.external_link_source IN ('temp_hsl_tram', 'hsl_tram', 'mml_metro', 'mml_train');
 
 -- Add data integrity constraints.
 ALTER TABLE :schema.hsl_rail_linkki

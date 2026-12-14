@@ -40,9 +40,9 @@ direction = 'bidirectional'
 # 14151 - Pikaraitiotie, erillinen raitioliikenteen väylä
 # 14152 - Pikaraitiotie, yhdistetty raide- ja ajoneuvoliikenteen väylä
 rail_types = {
-    'hsl_metro': {'kohdeluokkat': (14131,), 'vehicle_submode': 'generic_metro'},
     'hsl_tram': {'kohdeluokkat': (14141, 14142, 14151, 14152), 'vehicle_submode': 'generic_tram'},
-    'hsl_train': {'kohdeluokkat': (14111, 14112, 14121), 'vehicle_submode': 'generic_train'},
+    'mml_metro': {'kohdeluokkat': (14131,), 'vehicle_submode': 'generic_metro'},
+    'mml_train': {'kohdeluokkat': (14111, 14112, 14121), 'vehicle_submode': 'generic_train'},
 }
 id_field = 'mtk_id'
 batch_size = 50
