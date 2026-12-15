@@ -49,7 +49,8 @@ INSERT INTO :schema.infrastructure_source (infrastructure_source_id, infrastruct
     (100, 'hsl_fixup', 'HSL''s infrastructure link and stop point customisations on top of Digiroad infrastructure network'),
     (200, 'hsl_tram', 'HSL''s tram infrastructure links derived from the MML tram network'),
     (201, 'mml_metro', 'HSL''s metro infrastructure links derived from the MML metro network'),
-    (202, 'mml_train', 'HSL''s train infrastructure links derived from the MML railway network');
+    (202, 'mml_train', 'HSL''s train infrastructure links derived from the MML railway network'),
+    (203, 'mml_ferry', 'HSL''s ferry infrastructure links derived from the MML network');
 
 --
 -- Import infrastructure links
@@ -93,7 +94,7 @@ WHERE
        99  -- Ei tietoa (esiintyy vain rakenteilla olevilla tielinkeillä)
     )
 UNION ALL
--- Rail (metro, tram and train) infrastructure links from the HSL rail network.
+-- Rail (metro, tram and train) and ferry infrastructure links.
 -- These are imported separately from Digiroad links and are therefore not affected
 -- by the GeoPackage fixup layer, which applies to Digiroad (bus) links only.
 SELECT
@@ -106,7 +107,7 @@ SELECT
     3 AS external_link_state,
     NULL AS name,
     ST_Force3D(r.geom) AS geom_3d
-FROM :source_schema.hsl_rail_linkki r
+FROM :source_schema.hsl_infra_linkki r
 INNER JOIN :schema.traffic_flow_direction dir ON dir.traffic_flow_direction_type = r.ajosuunta
 INNER JOIN :schema.infrastructure_source isrc ON isrc.infrastructure_source_name = r.hsl_infra_source;
 
@@ -245,7 +246,12 @@ UNION
     SELECT lnk.infrastructure_link_id, 'generic_ferry'
     FROM :schema.infrastructure_link lnk
     INNER JOIN :source_schema.dr_linkki_fixup src_lnk ON src_lnk.id = lnk.infrastructure_link_id
-    WHERE src_lnk.is_ferry = true;
+    WHERE src_lnk.is_ferry = true
+UNION
+    SELECT lnk.infrastructure_link_id, 'generic_ferry'
+    FROM :schema.infrastructure_link lnk
+    INNER JOIN :schema.infrastructure_source isrc ON isrc.infrastructure_source_id = lnk.infrastructure_source_id
+    WHERE isrc.infrastructure_source_name = 'mml_ferry';
 
 --
 -- Create network topology for infrastructure links

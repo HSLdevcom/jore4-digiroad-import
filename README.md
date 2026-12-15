@@ -147,7 +147,7 @@ If you have made changes to the _JORE4 fix layer_ by altering the table metadata
 
 2. Open the GeoPackage file in QGIS (drag to Layers)
 3. Open Python console
-4. Open the ```generate-rail-infralinks-from-qgis.py``` file into the Python File viewer
+4. Open the ```generate-infralinks-from-qgis.py``` file into the Python File viewer and set `export_type = 'rail'`
 5. Select the MML GeoPackage layer
 6. Run the python script
 
@@ -155,14 +155,26 @@ If you have made changes to the _JORE4 fix layer_ by altering the table metadata
 
     The sql containing the infra links, insertable to the database, can be found in ```/tmp/rail_infraLinks_<date>.sql```. Leave it there or copy to ```sql/```.
 
-7. run ```import_rail_links.sh``` with the MML_RAIL_IMPORT_DATE date the rail link material was obtained on:
+7. Run the shared importer with type `rail` and the date the rail link material was obtained:
 ```sh
-  ./import_rail_links.sh <mml_date>
+  ./import_infra_links.sh rail <mml_date>
 ```
 
     For a legacy tram-only export (```tram_infraLinks_<date>.sql```), use ```./import_tram_links.sh <mml_date>``` instead.
 
 8. upload the ```sql/rail_infraLinks_<date>.sql``` to blob storage ```stjore4dev001 / jore4-ui```.
+
+## Import MML ferry links
+
+Run `generate-infralinks-from-qgis.py` with `export_type = 'ferry'` in QGIS with the MML layer containing
+ferry features (`kohdeluokka` 12151) active. The script writes
+`/tmp/ferry_infraLinks_<date>.sql` with external source `mml_ferry`, where the
+date is when the script was run.
+To import it into the existing Docker database, run:
+
+```sh
+./import_infra_links.sh ferry <date>
+```
 
 ## Finalizing import
 
