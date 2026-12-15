@@ -4,8 +4,8 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: $(basename "$0") <MML_DATE>"
-  echo "  MML_DATE must be in format YYYY-MM-DD"
+  echo "Usage: $(basename "$0") <MML_DATE> [MML_FERRY_DATE]"
+  echo "  Dates must be in format YYYY-MM-DD; MML_FERRY_DATE defaults to MML_DATE"
 }
 
 if [[ "${1:-}" == "" ]]; then
@@ -16,6 +16,13 @@ fi
 MML_DATE="$1"
 if [[ ! "$MML_DATE" =~ ^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$ ]]; then
   echo "Invalid date: $MML_DATE"
+  usage
+  exit 1
+fi
+
+MML_FERRY_DATE="${2:-$MML_DATE}"
+if [[ ! "$MML_FERRY_DATE" =~ ^20[2-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$ ]]; then
+  echo "Invalid ferry date: $MML_FERRY_DATE"
   usage
   exit 1
 fi
@@ -38,10 +45,19 @@ echo
 echo
 echo "**************************************************************"
 echo
-echo "              import_rail_links.sh"
+echo "              import_infra_links.sh rail"
 echo
 echo "**************************************************************"
-./import_rail_links.sh "$MML_DATE"
+./import_infra_links.sh rail "$MML_DATE"
+
+echo
+echo
+echo "**************************************************************"
+echo
+echo "              import_infra_links.sh ferry"
+echo
+echo "**************************************************************"
+./import_infra_links.sh ferry "$MML_FERRY_DATE"
 
 echo
 echo
