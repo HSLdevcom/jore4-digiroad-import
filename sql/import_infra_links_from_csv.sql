@@ -44,6 +44,7 @@ INSERT INTO infrastructure_network.vehicle_submode_on_infrastructure_link
             WHEN 'temp_hsl_tram' THEN 'generic_tram'
             WHEN 'mml_metro' THEN 'generic_metro'
             WHEN 'mml_train' THEN 'generic_train'
+            WHEN 'mml_ferry' THEN 'generic_ferry'
         END
     FROM infrastructure_network.infrastructure_link_tmp il_t
     JOIN infrastructure_network.infrastructure_link il

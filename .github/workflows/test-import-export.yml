@@ -31,10 +31,16 @@ jobs:
         run: |
           curl https://stjore4dev001.blob.core.windows.net/jore4-ui/rail_infraLinks_2026-12-15.sql -o sql/rail_infraLinks_2026-12-15.sql
 
+      - name: Fetch ferry infrastructure link dump
+        shell: bash
+        run: |
+          curl https://stjore4dev001.blob.core.windows.net/jore4-ui/ferry_infraLinks_2026-12-15.sql -o sql/ferry_infraLinks_2026-12-15.sql
+
       - name: Import Digiroad shapefiles
         run: |
           ${{ github.workspace }}/import_digiroad_shapefiles.sh
-          ${{ github.workspace }}/import_rail_links.sh 2026-12-15
+          ${{ github.workspace }}/import_infra_links.sh rail 2026-12-15
+          ${{ github.workspace }}/import_infra_links.sh ferry 2026-12-15
           ${{ github.workspace }}/apply_fixup_layer_and_process_links.sh
           ${{ github.workspace }}/export_routing_schema.sh 2026-08-04
 
