@@ -7,7 +7,7 @@
 # for storage as geography(LineStringZ,4326).
 #
 # Configuration options at the top of the script allow customization of
-# the output file path, table name, direction, external link source,
+# the export type (rail or ferry), output file path, table name, direction,
 # ID field, and batch size for inserts.
 #
 # Open the script in the QGIS Python console and run it with an active layer
@@ -28,8 +28,9 @@ import uuid
 from datetime import datetime
 
 # Config
+export_type = 'rail'  # Set to 'rail' or 'ferry' before running in QGIS.
 creation_date = datetime.now().strftime("%Y-%m-%d")
-output_path = f'/tmp/rail_infraLinks_{creation_date}.sql'
+output_path = f'/tmp/{export_type}_infraLinks_{creation_date}.sql'
 table_name = 'infrastructure_network.infrastructure_link'
 direction = 'bidirectional'
 # 14111, 14112 - Rautatie
@@ -39,11 +40,20 @@ direction = 'bidirectional'
 # 14142 - Raitiotie, yhdistetty raide- ja ajoneuvoliikenteen väylä
 # 14151 - Pikaraitiotie, erillinen raitioliikenteen väylä
 # 14152 - Pikaraitiotie, yhdistetty raide- ja ajoneuvoliikenteen väylä
-rail_types = {
-    'hsl_tram': {'kohdeluokkat': (14141, 14142, 14151, 14152), 'vehicle_submode': 'generic_tram'},
-    'mml_metro': {'kohdeluokkat': (14131,), 'vehicle_submode': 'generic_metro'},
-    'mml_train': {'kohdeluokkat': (14111, 14112, 14121), 'vehicle_submode': 'generic_train'},
+# 12151 - Ferry
+link_types_by_export = {
+    'rail': {
+        'hsl_tram': {'kohdeluokkat': (14141, 14142, 14151, 14152), 'vehicle_submode': 'generic_tram'},
+        'mml_metro': {'kohdeluokkat': (14131,), 'vehicle_submode': 'generic_metro'},
+        'mml_train': {'kohdeluokkat': (14111, 14112, 14121), 'vehicle_submode': 'generic_train'},
+    },
+    'ferry': {
+        'mml_ferry': {'kohdeluokkat': (12151,), 'vehicle_submode': 'generic_ferry'},
+    },
 }
+if export_type not in link_types_by_export:
+    raise ValueError(f"Invalid export type: {export_type!r}. Expected 'rail' or 'ferry'.")
+link_types = link_types_by_export[export_type]
 id_field = 'mtk_id'
 batch_size = 50
 
@@ -58,8 +68,8 @@ def sql_quote(val):
     return "'" + str(val).replace("'", "''") + "'"
 
 def get_external_link_source(kohdeluokka):
-    for source, rail_type in rail_types.items():
-        if kohdeluokka in rail_type['kohdeluokkat']:
+    for source, link_type in link_types.items():
+        if kohdeluokka in link_type['kohdeluokkat']:
             return source
     return None
 
@@ -74,7 +84,7 @@ seen = 0               # features iterated
 failed_transform = 0
 skipped_empty = 0
 skipped_non_line = 0
-non_rail = 0
+skipped_other_type = 0
 
 # Ellipsoidal length calculator on GRS80 (EPSG:7019)
 dist = QgsDistanceArea()
@@ -165,14 +175,14 @@ END $$;
 
 """)
 
-# Add the temporary link external source types if they don't exist
-for source in rail_types:
+# Add the link external source types if they don't exist
+for source in link_types:
     lines.append(f"INSERT INTO infrastructure_network.external_source VALUES ({sql_quote(source)}) ON CONFLICT DO NOTHING;")
 
 for f in features:
     external_link_source = get_external_link_source(f['kohdeluokka'])
     if external_link_source is None:
-        non_rail += 1
+        skipped_other_type += 1
         continue
 
     seen += 1
@@ -231,14 +241,14 @@ for f in features:
 
 flush_batch()
 
-for source, rail_type in rail_types.items():
+for source, link_type in link_types.items():
     lines.append(f"""
 -- Select all infralink ids from 'infrastructure_link' table and insert them to the 'vehicle_submode_on_infrastructure_link' table
--- along with static '{rail_type['vehicle_submode']}' vehicle submode info
+-- along with static '{link_type['vehicle_submode']}' vehicle submode info
 
 INSERT INTO infrastructure_network.vehicle_submode_on_infrastructure_link
   SELECT il.infrastructure_link_id,
-         {sql_quote(rail_type['vehicle_submode'])} AS vehicle_submode
+         {sql_quote(link_type['vehicle_submode'])} AS vehicle_submode
   FROM infrastructure_network.infrastructure_link il
     WHERE il.external_link_source = {sql_quote(source)}
 ON CONFLICT DO NOTHING;
@@ -251,4 +261,4 @@ COMMIT;
 with open(output_path, 'w', encoding='utf-8') as fh:
     fh.write('\n'.join(lines))
 
-print(f"Wrote SQL to {output_path} with {written} value rows from {seen} features; skipped non_rail: {non_rail}, skipped empty: {skipped_empty}, failed_transform: {failed_transform}, non-line: {skipped_non_line}.")
+print(f"Wrote SQL to {output_path} with {written} value rows from {seen} features; skipped other type: {skipped_other_type}, skipped empty: {skipped_empty}, failed_transform: {failed_transform}, non-line: {skipped_non_line}.")
